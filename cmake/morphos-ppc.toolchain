@@ -1,7 +1,7 @@
 # some basic setup
 # requires cross toolchain from: https://bigfoot.morphos-team.net/files/setup-cross-sdk.sh
 set(TOOLCHAIN_OS MorphOS)
-set(CMAKE_SYSTEM_NAME "Generic")
+set(CMAKE_SYSTEM_NAME "MorphOS")
 set(CMAKE_CROSSCOMPILING True)
 set(CMAKE_SYSTEM_PROCESSOR ppc)
 set(MORPHOS True)
