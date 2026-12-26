@@ -77,7 +77,6 @@ void voxelspace_deinit(Voxelspace_t *v) {
     // v->zones = NULL;
 }
 
-#define DZ 1.0f
 
 // fractional bits of the map coordinates, map sizes must be smaller than 32768
 #define MAP_FRAC_BITS 16
@@ -93,18 +92,18 @@ void voxelspace_deinit(Voxelspace_t *v) {
 static inline unsigned int wrap_to_fixed(const float f, const int size) {
     int i = (int) f;
     if ((float) i > f) {
-        --i;// floor for negative values
+        --i; // floor for negative values
     }
     int frac = (int) ((f - (float) i) * (float) MAP_FRAC_ONE);
     if (frac >= MAP_FRAC_ONE) {
-        frac = MAP_FRAC_ONE - 1;// tiny negative values are rounded up to 1.0
+        frac = MAP_FRAC_ONE - 1; // tiny negative values are rounded up to 1.0
     }
     return ((unsigned int) normalize_int(i, size) << MAP_FRAC_BITS) + (unsigned int) frac;
 }
 
 // render front to back, use_mask must be a compile time constant to get two specialized loops
 static inline void render_terrain(const Vertex3d_t p, const float height, const float sinphi, const float cosphi, const float horizon, const float distance,
-                                  const Voxelspace_t *v, const int use_mask) {
+                                  const Voxelspace_t *v, const int use_mask, const float dz) {
     // local copies: writing pixels may alias everything reachable by v
     const HeightmapValue_t *values = v->heightmap.values;
     const int map_width = v->heightmap.width;
@@ -118,7 +117,7 @@ static inline void render_terrain(const Vertex3d_t p, const float height, const 
     int *ybuffer = v->ybuffer;
     const float step_scale = 2.0f / (float) fb_width;
 
-    for (float z = 4.0f; z < distance; z += DZ) {
+    for (float z = 4.0f; z < distance; z += dz) {
         // Find line on map. This calculation corresponds to a field of view of 90°
         unsigned int x = wrap_to_fixed((-cosphi - sinphi) * z + p[0], map_width);
         unsigned int y = wrap_to_fixed((sinphi - cosphi) * z + p[1], map_height);
@@ -170,7 +169,8 @@ void voxelspace_render(const Vertex3d_t p,
                        const float rot,
                        const float horizon,
                        const float distance,
-                       const Voxelspace_t *v) {
+                       const Voxelspace_t *v,
+                       const float dz) {
     // precalculate viewing angle parameters
     const float phi = deg_to_rad(rot);
     const float sinphi = sin(phi);
@@ -194,9 +194,9 @@ void voxelspace_render(const Vertex3d_t p,
 
     log_debug("--> starting render round");
     if (is_power_of_two(v->heightmap.width) && is_power_of_two(v->heightmap.height)) {
-        render_terrain(p, height, sinphi, cosphi, horizon, distance, v, 1);
+        render_terrain(p, height, sinphi, cosphi, horizon, distance, v, 1, dz);
     } else {
-        render_terrain(p, height, sinphi, cosphi, horizon, distance, v, 0);
+        render_terrain(p, height, sinphi, cosphi, horizon, distance, v, 0, dz);
     }
     log_debug("--> render round done!");
 }

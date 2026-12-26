@@ -95,6 +95,7 @@ static const char *palette_path = PALETTE_ONE;
 static const char *sky_path = SKY_TEXTURE_ONE;
 
 static float distance = DEFAULT_DISTANCE;
+static float dz = 2.0f;
 static char demo_mode = 0;
 static char max_detail = 0;
 static char window_mode = 0;
@@ -401,7 +402,7 @@ int main(int argc, char **argv) {
                     break;
                 case KEY_TYPE_F2:
                     max_detail = !max_detail;
-                    // set_zones();
+                    dz = max_detail ? 1.0f : 2.0f;
                     log_info_fmt("max_detail: %d", (int) max_detail);
                     break;
                 case KEY_TYPE_F4:
@@ -482,7 +483,7 @@ int main(int argc, char **argv) {
 //#if defined(__AMIGA__) || defined(__MORPHOS__)
 //        Forbid();
 //#endif
-        voxelspace_render(position, (float)rotation, HORIZON, distance, &v);
+        voxelspace_render(position, (float)rotation, HORIZON, distance, &v, dz);
 
         // draw text
         if (show_fps) {
