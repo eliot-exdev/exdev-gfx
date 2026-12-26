@@ -35,9 +35,7 @@ void voxelspace_init(Voxelspace_t *v,
     assert(height_map);
     assert(color_map);
     assert(fb);
-    // assert(zones);
     assert(scale_height > 0);
-
     assert(height_map->height == color_map->height);
     assert(height_map->width == color_map->width);
 
@@ -68,7 +66,7 @@ void voxelspace_deinit(Voxelspace_t *v) {
 #define SCREEN_FRAC_BITS 14
 #define SCREEN_FRAC_ONE ((float) (1 << SCREEN_FRAC_BITS))
 
-#define is_power_of_two(n) (((n) & ((n) - 1)) == 0)
+// #define is_power_of_two(n) (((n) & ((n) - 1)) == 0)
 
 // wrap f into [0, size) and convert it to fixed point
 static inline unsigned int wrap_to_fixed(const float f, const int size) {
@@ -84,16 +82,20 @@ static inline unsigned int wrap_to_fixed(const float f, const int size) {
 }
 
 // render front to back, use_mask must be a compile time constant to get two specialized loops
-static inline void render_terrain(const Vertex3d_t p, const float height, const float sinphi, const float cosphi, const float horizon, const float distance,
-                                  const Voxelspace_t *v, const int use_mask, const float dz) {
+static inline void render_terrain(const Vertex3d_t p,
+                                  const float height,
+                                  const float sinphi,
+                                  const float cosphi,
+                                  const float horizon,
+                                  const float distance,
+                                  const Voxelspace_t *v,
+                                  const float dz) {
     // local copies: writing pixels may alias everything reachable by v
     const HeightmapValue_t *values = v->heightmap.values;
     const int map_width = v->heightmap.width;
     const int map_height = v->heightmap.height;
     const unsigned int x_mask = map_width - 1;
     const unsigned int y_mask = map_height - 1;
-    const unsigned int x_end = (unsigned int) map_width << MAP_FRAC_BITS;
-    const unsigned int y_end = (unsigned int) map_height << MAP_FRAC_BITS;
     Color8Bit_t *buffer = v->fb->buffer;
     const int fb_width = v->fb->width;
     int *ybuffer = v->ybuffer;
@@ -116,7 +118,7 @@ static inline void render_terrain(const Vertex3d_t p, const float height, const 
         for (int i = 0; i < fb_width; ++i) {
             const unsigned int map_x = x >> MAP_FRAC_BITS;
             const unsigned int map_y = y >> MAP_FRAC_BITS;
-            const HeightmapValue_t *value = use_mask ? values + (map_y & y_mask) * map_width + (map_x & x_mask) : values + map_y * map_width + map_x;
+            const HeightmapValue_t *value =  values + (map_y & y_mask) * map_width + (map_x & x_mask);
 
             // calc height on screen
             int height_on_screen = (base_fixed - value->height * scale_fixed) >> SCREEN_FRAC_BITS;
@@ -139,10 +141,6 @@ static inline void render_terrain(const Vertex3d_t p, const float height, const 
             // next step
             x += dx;
             y += dy;
-            if (!use_mask) {
-                if (x >= x_end) { x -= x_end; }
-                if (y >= y_end) { y -= y_end; }
-            }
         }
     }
 }
@@ -153,6 +151,8 @@ void voxelspace_render(const Vertex3d_t p,
                        const float distance,
                        const Voxelspace_t *v,
                        const float dz) {
+    log_debug("--> starting render round");
+
     // precalculate viewing angle parameters
     const float phi = deg_to_rad(rot);
     const float sinphi = sin(phi);
@@ -174,11 +174,6 @@ void voxelspace_render(const Vertex3d_t p,
         height = (float) heightmap_value_at_const(&v->heightmap, (int) p[0], (int) p[1])->height + AUTO_HEIGHT_OVER_GROUND;
     }
 
-    log_debug("--> starting render round");
-    if (is_power_of_two(v->heightmap.width) && is_power_of_two(v->heightmap.height)) {
-        render_terrain(p, height, sinphi, cosphi, horizon, distance, v, 1, dz);
-    } else {
-        render_terrain(p, height, sinphi, cosphi, horizon, distance, v, 0, dz);
-    }
+    render_terrain(p, height, sinphi, cosphi, horizon, distance, v, dz);
     log_debug("--> render round done!");
 }
