@@ -4,7 +4,7 @@ Uploader:     eliot@exdev.de (Andre Geisler)
 Author:       eliot@exdev.de (Andre Geisler)
 Type:         misc/misc
 Requires:     dev/misc/c2plib.lha
-Version:      1.0
+Version:      1.1
 Architecture: m68k-amigaos >= 3.1.4; ppc-morphos
 Distribution: Aminet
 URL:          https://github.com/eliot-exdev/exdev-gfx
@@ -83,6 +83,9 @@ F4                 decrease render distance
 F5                 increase render distance
 
 # History
+- 1.1 2026-12-26
+  - optimized: more details at more frames!
+
 - 1.0 2026-07-18
   - introduced window mode
   - more speed improvements
