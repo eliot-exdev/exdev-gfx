@@ -14,11 +14,6 @@
 #include <math.h>
 #include <string.h>
 
-#ifndef __VBCC__
-
-#include <wchar.h>
-
-#endif
 // see: https://github.com/s-macke/VoxelSpace
 
 #ifdef LOW_RESOLUTION
@@ -29,21 +24,21 @@
 #define SKY_TEXTURE_HEIGHT 300
 #endif
 
-void zones_init(zones_t *zones, const int size) {
-    assert(zones);
-    assert(size > 0);
-
-    zones->zones = malloc(sizeof(zone_t) * size);
-    zones->size = size;
-}
-
-void zones_deinit(zones_t *zones) {
-    assert(zones);
-
-    free(zones->zones);
-    zones->zones = NULL;
-    zones->size = 0;
-}
+// void zones_init(zones_t *zones, const int size) {
+//     assert(zones);
+//     assert(size > 0);
+//
+//     zones->zones = malloc(sizeof(zone_t) * size);
+//     zones->size = size;
+// }
+//
+// void zones_deinit(zones_t *zones) {
+//     assert(zones);
+//
+//     free(zones->zones);
+//     zones->zones = NULL;
+//     zones->size = 0;
+// }
 
 void voxelspace_init(Voxelspace_t *v,
                      Framebuffer8Bit_t *height_map,
@@ -51,13 +46,12 @@ void voxelspace_init(Voxelspace_t *v,
                      Framebuffer8Bit_t *fb,
                      const float scale_height,
                      const Color8Bit_t sky_color,
-                     Framebuffer8Bit_t *sky_texture,
-                     zones_t *zones) {
+                     Framebuffer8Bit_t *sky_texture) {
     assert(v);
     assert(height_map);
     assert(color_map);
     assert(fb);
-    assert(zones);
+    // assert(zones);
     assert(scale_height > 0);
 
     assert(height_map->height == color_map->height);
@@ -69,7 +63,7 @@ void voxelspace_init(Voxelspace_t *v,
     v->sky_color = sky_color;
     v->ybuffer = malloc(sizeof(int) * fb->width);
     v->sky_texture = sky_texture;
-    v->zones = zones;
+    // v->zones = zones;
 }
 
 void voxelspace_deinit(Voxelspace_t *v) {
@@ -80,8 +74,11 @@ void voxelspace_deinit(Voxelspace_t *v) {
     v->ybuffer = NULL;
     v->fb = NULL;
     v->sky_texture = NULL;
-    v->zones = NULL;
+    // v->zones = NULL;
 }
+
+#define DX 1
+#define DZ 1.0f
 
 void voxelspace_render(const Vertex3d_t p,
                        const float rot,
@@ -99,14 +96,10 @@ void voxelspace_render(const Vertex3d_t p,
     int pleft_n[2];
 
     float dx, dy;
-    int i = 0, si = 0;
+    int i = 0; //, si = 0;
 
     // init ybuffer
-#ifdef __VBCC__
     for (; i < v->fb->width; ++i) { v->ybuffer[i] = v->fb->height; }
-#else
-    wmemset((wchar_t *) v->ybuffer, v->fb->height, v->fb->width);
-#endif
 
     // render sky
     int x_shifted = -(int) (rot / 360.0f * (float) v->sky_texture->width);
@@ -127,7 +120,7 @@ void voxelspace_render(const Vertex3d_t p,
     int *ybuffer = v->ybuffer;
     const Heightmap_t *heightmap = &v->heightmap;
 
-    const zone_t *current_zone = v->zones->zones;
+    // const zone_t *current_zone = v->zones->zones;
     const float fb_width = (float) v->fb->width;
 
     while (z < distance) {
@@ -145,14 +138,14 @@ void voxelspace_render(const Vertex3d_t p,
         dy = (pright[1] - pleft[1]) / fb_width;
 
         // find current zone
-        i = 1;
-        while (i < v->zones->size) {
-            if (z < v->zones->zones[i].max_distance) {
-                current_zone = v->zones->zones + i;
-                break;
-            }
-            ++i;
-        }
+        // i = 1;
+        // while (i < v->zones->size) {
+        //     if (z < v->zones->zones[i].max_distance) {
+        //         current_zone = v->zones->zones + i;
+        //         break;
+        //     }
+        //     ++i;
+        // }
 
         i = 0;
         while (i < v->fb->width) {
@@ -167,18 +160,19 @@ void voxelspace_render(const Vertex3d_t p,
 
             // render
             if (height_on_screen < ybuffer[i]) {
-                framebuffer_8bit_fill_rect_inline(v->fb, i, height_on_screen, current_zone->x_step_size, ybuffer[i] - height_on_screen, value->color);
-                for (si = 0; si < current_zone->x_step_size; ++si) {
-                    ybuffer[i + si] = height_on_screen;
-                }
+                framebuffer_8bit_draw_vertical_line_inline(v->fb, i, height_on_screen, ybuffer[i], value->color);
+                // framebuffer_8bit_fill_rect_inline(v->fb, i, height_on_screen, current_zone->x_step_size, ybuffer[i] - height_on_screen, value->color);
+                // for (si = 0; si < current_zone->x_step_size; ++si) {
+                ybuffer[i] = height_on_screen;
+                // }
             }
 
             // next step
-            pleft[0] += dx * (float) current_zone->x_step_size;
-            pleft[1] += dy * (float) current_zone->x_step_size;
-            i += current_zone->x_step_size;
+            pleft[0] += dx;
+            pleft[1] += dy;
+            i += DX;
         }
-        z += current_zone->dz;
+        z += DZ;
     }
     log_debug("--> render round done!");
 }

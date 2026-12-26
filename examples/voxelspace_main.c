@@ -44,7 +44,7 @@ size_t __stack = 32768; // 32 kb
 #define HEIGHT 240
 #define HORIZON 120.0f
 #endif
-#define DEFAULT_DISTANCE 120.0f
+#define DEFAULT_DISTANCE 160.0f
 #define SCALE_HEIGHT 80.0f
 #else
 #define WIDTH 640
@@ -200,43 +200,43 @@ static void parse_args(int argc, char **argv) {
 #define MAX_HEIGHT 120.0f
 #define MIN_HEIGHT 5.0f
 
-zones_t zones;
+// zones_t zones;
 
-static void set_zones() {
-    if (max_detail) {
-        zones.zones[0].max_distance = 1000.0f;
-        zones.zones[0].x_step_size = 1;
-        zones.zones[0].dz = 2.0f;
-        zones.zones[1].max_distance = 1000.0f;
-        zones.zones[1].x_step_size = 1;
-        zones.zones[1].dz = 2.0f;
-        zones.zones[2].max_distance = 1000.0f;
-        zones.zones[2].dz = 2.0f;
-        zones.zones[2].x_step_size = 1;
-    } else {
-#ifdef LOW_RESOLUTION
-        zones.zones[0].max_distance = 40.0f;
-        zones.zones[0].x_step_size = 8;
-        zones.zones[0].dz = 2.0f;
-        zones.zones[1].max_distance = 80.0f;
-        zones.zones[1].x_step_size = 4;
-        zones.zones[1].dz = 3.0f;
-        zones.zones[2].max_distance = 1000.0f;
-        zones.zones[2].x_step_size = 2;
-        zones.zones[2].dz = 4.0f;
-#else
-        zones.zones[0].max_distance = 80.0f;
-        zones.zones[0].x_step_size = 8;
-        zones.zones[0].dz = 2.0f;
-        zones.zones[1].max_distance = 160.0f;
-        zones.zones[1].x_step_size = 4;
-        zones.zones[1].dz = 2.0f;
-        zones.zones[2].max_distance = 1000.0f;
-        zones.zones[2].x_step_size = 2;
-        zones.zones[2].dz = 2.0f;
-#endif
-    }
-}
+// static void set_zones() {
+//     if (max_detail) {
+//         zones.zones[0].max_distance = 1000.0f;
+//         zones.zones[0].x_step_size = 1;
+//         zones.zones[0].dz = 2.0f;
+//         zones.zones[1].max_distance = 1000.0f;
+//         zones.zones[1].x_step_size = 1;
+//         zones.zones[1].dz = 2.0f;
+//         zones.zones[2].max_distance = 1000.0f;
+//         zones.zones[2].dz = 2.0f;
+//         zones.zones[2].x_step_size = 1;
+//     } else {
+// #ifdef LOW_RESOLUTION
+//         zones.zones[0].max_distance = 40.0f;
+//         zones.zones[0].x_step_size = 8;
+//         zones.zones[0].dz = 2.0f;
+//         zones.zones[1].max_distance = 80.0f;
+//         zones.zones[1].x_step_size = 4;
+//         zones.zones[1].dz = 3.0f;
+//         zones.zones[2].max_distance = 1000.0f;
+//         zones.zones[2].x_step_size = 2;
+//         zones.zones[2].dz = 4.0f;
+// #else
+//         zones.zones[0].max_distance = 80.0f;
+//         zones.zones[0].x_step_size = 8;
+//         zones.zones[0].dz = 2.0f;
+//         zones.zones[1].max_distance = 160.0f;
+//         zones.zones[1].x_step_size = 4;
+//         zones.zones[1].dz = 2.0f;
+//         zones.zones[2].max_distance = 1000.0f;
+//         zones.zones[2].x_step_size = 2;
+//         zones.zones[2].dz = 2.0f;
+// #endif
+//     }
+// }
 
 static void move(Vertex3d_t p, const char move_flag, const char strafe_flag, const char up_down_flag, const int rot) {
     if (move_flag == 0 && strafe_flag == 0 && up_down_flag == 0) {
@@ -337,8 +337,8 @@ int main(int argc, char **argv) {
     char fps_text[10] = {0};
 
     // init zones
-    zones_init(&zones, 3);
-    set_zones();
+    // zones_init(&zones, 3);
+    // set_zones();
 
     // local variables
     int rotation = 0;
@@ -363,7 +363,7 @@ int main(int argc, char **argv) {
     // create voxelspace
     Framebuffer8Bit_t *fb = window_get_chunky_buffer(window);
     Voxelspace_t v;
-    voxelspace_init(&v, &height_map, &color_map, fb, SCALE_HEIGHT, palette.numPens - 2, &sky_texture, &zones);
+    voxelspace_init(&v, &height_map, &color_map, fb, SCALE_HEIGHT, palette.numPens - 2, &sky_texture);
 
     // cleanup
     framebuffer_8bit_deinit(&height_map);
@@ -401,7 +401,7 @@ int main(int argc, char **argv) {
                     break;
                 case KEY_TYPE_F2:
                     max_detail = !max_detail;
-                    set_zones();
+                    // set_zones();
                     log_info_fmt("max_detail: %d", (int) max_detail);
                     break;
                 case KEY_TYPE_F4:
@@ -482,7 +482,7 @@ int main(int argc, char **argv) {
 //#if defined(__AMIGA__) || defined(__MORPHOS__)
 //        Forbid();
 //#endif
-        voxelspace_render(position, rotation, HORIZON, distance, &v);
+        voxelspace_render(position, (float)rotation, HORIZON, distance, &v);
 
         // draw text
         if (show_fps) {
@@ -508,7 +508,7 @@ int main(int argc, char **argv) {
     log_info("--> cleanup ...");
     window_destroy(window);
     voxelspace_deinit(&v);
-    zones_deinit(&zones);
+    // zones_deinit(&zones);
     font_deinit(&mia1);
     framebuffer_8bit_deinit(&sky_texture);
     log_info("<-- cleanup done");
