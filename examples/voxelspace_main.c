@@ -18,7 +18,7 @@
 #define ASSETS_PREFIX ""
 #endif
 
-#define VERSION "voxelspace 1.0 (18.07.2026)"
+#define VERSION "voxelspace 1.1 (26.12.2026)"
 
 #ifndef __linux__
 #ifdef __VBCC__
@@ -201,44 +201,6 @@ static void parse_args(int argc, char **argv) {
 #define MAX_HEIGHT 120.0f
 #define MIN_HEIGHT 5.0f
 
-// zones_t zones;
-
-// static void set_zones() {
-//     if (max_detail) {
-//         zones.zones[0].max_distance = 1000.0f;
-//         zones.zones[0].x_step_size = 1;
-//         zones.zones[0].dz = 2.0f;
-//         zones.zones[1].max_distance = 1000.0f;
-//         zones.zones[1].x_step_size = 1;
-//         zones.zones[1].dz = 2.0f;
-//         zones.zones[2].max_distance = 1000.0f;
-//         zones.zones[2].dz = 2.0f;
-//         zones.zones[2].x_step_size = 1;
-//     } else {
-// #ifdef LOW_RESOLUTION
-//         zones.zones[0].max_distance = 40.0f;
-//         zones.zones[0].x_step_size = 8;
-//         zones.zones[0].dz = 2.0f;
-//         zones.zones[1].max_distance = 80.0f;
-//         zones.zones[1].x_step_size = 4;
-//         zones.zones[1].dz = 3.0f;
-//         zones.zones[2].max_distance = 1000.0f;
-//         zones.zones[2].x_step_size = 2;
-//         zones.zones[2].dz = 4.0f;
-// #else
-//         zones.zones[0].max_distance = 80.0f;
-//         zones.zones[0].x_step_size = 8;
-//         zones.zones[0].dz = 2.0f;
-//         zones.zones[1].max_distance = 160.0f;
-//         zones.zones[1].x_step_size = 4;
-//         zones.zones[1].dz = 2.0f;
-//         zones.zones[2].max_distance = 1000.0f;
-//         zones.zones[2].x_step_size = 2;
-//         zones.zones[2].dz = 2.0f;
-// #endif
-//     }
-// }
-
 static void move(Vertex3d_t p, const char move_flag, const char strafe_flag, const char up_down_flag, const int rot) {
     if (move_flag == 0 && strafe_flag == 0 && up_down_flag == 0) {
         return;
@@ -336,10 +298,6 @@ int main(int argc, char **argv) {
     font_init(&mia1, FONT_TYPE_MIA_1);
     const unsigned char font_color = palette_8bit_add_pen(&palette, &PEN_YELLOW);
     char fps_text[10] = {0};
-
-    // init zones
-    // zones_init(&zones, 3);
-    // set_zones();
 
     // local variables
     int rotation = 0;
@@ -509,7 +467,6 @@ int main(int argc, char **argv) {
     log_info("--> cleanup ...");
     window_destroy(window);
     voxelspace_deinit(&v);
-    // zones_deinit(&zones);
     font_deinit(&mia1);
     framebuffer_8bit_deinit(&sky_texture);
     log_info("<-- cleanup done");

@@ -12,17 +12,6 @@
 extern "C" {
 #endif
 
-// typedef struct {
-//     float max_distance;
-//     int x_step_size;
-//     float dz;
-// } zone_t;
-//
-// typedef struct {
-//     zone_t *zones;
-//     int size;
-// } zones_t;
-
 struct Voxelspace {
     Heightmap_t heightmap;
     Framebuffer8Bit_t *fb;
@@ -34,10 +23,6 @@ struct Voxelspace {
 };
 
 typedef struct Voxelspace Voxelspace_t;
-
-// void zones_init(zones_t *zones, int size);
-
-// void zones_deinit(zones_t *zones);
 
 void voxelspace_init(Voxelspace_t *v,
                      Framebuffer8Bit_t *height_map,

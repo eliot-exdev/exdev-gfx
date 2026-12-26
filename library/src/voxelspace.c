@@ -24,22 +24,6 @@
 #define SKY_TEXTURE_HEIGHT 300
 #endif
 
-// void zones_init(zones_t *zones, const int size) {
-//     assert(zones);
-//     assert(size > 0);
-//
-//     zones->zones = malloc(sizeof(zone_t) * size);
-//     zones->size = size;
-// }
-//
-// void zones_deinit(zones_t *zones) {
-//     assert(zones);
-//
-//     free(zones->zones);
-//     zones->zones = NULL;
-//     zones->size = 0;
-// }
-
 void voxelspace_init(Voxelspace_t *v,
                      Framebuffer8Bit_t *height_map,
                      Framebuffer8Bit_t *color_map,
@@ -63,7 +47,6 @@ void voxelspace_init(Voxelspace_t *v,
     v->sky_color = sky_color;
     v->ybuffer = malloc(sizeof(int) * fb->width);
     v->sky_texture = sky_texture;
-    // v->zones = zones;
 }
 
 void voxelspace_deinit(Voxelspace_t *v) {
@@ -74,7 +57,6 @@ void voxelspace_deinit(Voxelspace_t *v) {
     v->ybuffer = NULL;
     v->fb = NULL;
     v->sky_texture = NULL;
-    // v->zones = NULL;
 }
 
 
