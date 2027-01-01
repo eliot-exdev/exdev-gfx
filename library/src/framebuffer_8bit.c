@@ -666,30 +666,26 @@ void framebuffer_8bit_draw_framebuffer_shifted(Framebuffer8Bit_t *fb, int x_shif
     assert(fb);
     assert(src);
 
+    // wrap into [0, src->width)
+    x_shifted %= src->width;
     if (x_shifted < 0) {
-        x_shifted = src->width + x_shifted;
-    }
-    if (x_shifted >= src->width) {
-        x_shifted = x_shifted % src->width;
+        x_shifted += src->width;
     }
 
-    int width_right = src->width - x_shifted;
-
-    if (width_right > fb->width) {
-        width_right = fb->width;
-    }
-    for (int y = 0; y < to_y; ++y) {
-        memcpy(framebuffer_8bit_pixel_at(fb, 0, y), framebuffer_8bit_pixel_at(src, x_shifted, y), width_right);
-    }
-
-    if (width_right == fb->width) {
-        // we are done
-        return;
-    }
-
+    const int height = min(to_y, min(fb->height, src->height));
+    const int width_right = min(src->width - x_shifted, fb->width);
     const int width_left = fb->width - width_right;
-    for (int y = 0; y < to_y; ++y) {
-        memcpy(framebuffer_8bit_pixel_at(fb, width_right, y), framebuffer_8bit_pixel_at(src, 0, y), width_left);
+    assert(width_left <= src->width);
+
+    Color8Bit_t *dst = fb->buffer;
+    const Color8Bit_t *row = src->buffer;
+    for (int y = 0; y < height; ++y) {
+        memcpy(dst, row + x_shifted, width_right);
+        if (width_left > 0) {
+            memcpy(dst + width_right, row, width_left);
+        }
+        dst += fb->width;
+        row += src->width;
     }
 }
 

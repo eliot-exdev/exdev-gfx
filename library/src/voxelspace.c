@@ -81,7 +81,6 @@ static inline unsigned int wrap_to_fixed(const float f, const int size) {
     return ((unsigned int) normalize_int(i, size) << MAP_FRAC_BITS) + (unsigned int) frac;
 }
 
-// render front to back, use_mask must be a compile time constant to get two specialized loops
 static inline void render_terrain(const Vertex3d_t p,
                                   const float height,
                                   const float sinphi,
